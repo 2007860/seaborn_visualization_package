@@ -3,39 +3,44 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import numpy as np
 
-sns.set_style("whitegrid")
-sns.set_context("talk")
-
+# Set random seed
 np.random.seed(42)
 
-channels = ["Email", "Chat", "Phone", "Social Media"]
+# Generate synthetic data
+n_samples = 200
+data = []
 
-data = {
-    "Channel": np.repeat(channels, 200),
-    "Response_Time": np.concatenate([
-        np.random.normal(40, 10, 200),
-        np.random.normal(10, 4, 200),
-        np.random.normal(5, 2, 200),
-        np.random.normal(20, 8, 200)
-    ])
-}
+# Email: Longer response times
+email_times = np.random.gamma(shape=2, scale=10, size=n_samples) + 5
+# Phone: Medium response times
+phone_times = np.random.normal(loc=15, scale=4, size=n_samples)
+# Chat: Short response times
+chat_times = np.random.normal(loc=5, scale=2, size=n_samples)
+
+for t in email_times:
+    data.append({'Support Channel': 'Email', 'Response Time (mins)': t})
+for t in phone_times:
+    data.append({'Support Channel': 'Phone', 'Response Time (mins)': abs(t)})
+for t in chat_times:
+    data.append({'Support Channel': 'Chat', 'Response Time (mins)': abs(t)})
 
 df = pd.DataFrame(data)
 
+# Set style
+sns.set_style("whitegrid")
+sns.set_context("talk")
+
+# Initialize figure (8x64 = 512 pixels)
 plt.figure(figsize=(8, 8))
 
-sns.violinplot(
-    data=df,
-    x="Channel",
-    y="Response_Time",
-    palette="Set2",
-    cut=0,
-    inner="quartile"
-)
+# Create violin plot
+sns.violinplot(x='Support Channel', y='Response Time (mins)', data=df, palette="viridis", inner="quartile")
 
-plt.title("Customer Support Response Time Distribution by Channel")
-plt.xlabel("Support Channel")
-plt.ylabel("Response Time (minutes)")
+# Labels
+plt.title('Support Response Time Distribution')
+plt.xlabel('Support Channel')
+plt.ylabel('Response Time (Minutes)')
 
-plt.savefig("chart.png", dpi=64, bbox_inches='tight')
-plt.close()
+# Save plot
+# Note: omit bbox_inches='tight' to ensure exact 512x512 dimensions
+plt.savefig('chart.png', dpi=64)
